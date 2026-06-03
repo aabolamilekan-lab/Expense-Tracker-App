@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Expense Tracker</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+    }
+
+    .container {
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 16px;
+      padding: 2rem;
+      width: 100%;
+      max-width: 480px;
+      box-shadow: 0 25px 50px rgba(0, 0, 0, 0.5);
+    }
+
+    h1 {
+      color: #f1f5f9;
+      font-size: 1.5rem;
+      font-weight: 600;
+      margin-bottom: 0.25rem;
+      text-align: center;
+    }
+
+    .subtitle {
+      color: #94a3b8;
+      font-size: 0.875rem;
+      text-align: center;
+      margin-bottom: 1.5rem;
+    }
+
+    .form-row {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      margin-bottom: 1rem;
+    }
+
+    .form-row label {
+      color: #cbd5e1;
+      font-size: 0.875rem;
+      font-weight: 500;
+    }
+
+    .form-row input {
+      background: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 10px;
+      padding: 0.75rem 1rem;
+      color: #f1f5f9;
+      font-size: 1rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .form-row input:focus {
+      border-color: #3b82f6;
+    }
+
+    .form-row input::placeholder {
+      color: #64748b;
+    }
+
+    .btn {
+      background: #3b82f6;
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 0.75rem 1rem;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.1s;
+      width: 100%;
+    }
+
+    .btn:hover {
+      background: #2563eb;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .total-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 10px;
+      padding: 1rem 1.25rem;
+      margin-top: 1.5rem;
+    }
+
+    .total-bar span:first-child {
+      color: #94a3b8;
+      font-size: 0.875rem;
+      font-weight: 500;
+    }
+
+    .total-bar span:last-child {
+      color: #facc15;
+      font-size: 1.25rem;
+      font-weight: 700;
+    }
+
+    .expenses-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 1.5rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .expenses-header h2 {
+      color: #e2e8f0;
+      font-size: 1rem;
+      font-weight: 600;
+    }
+
+    .expenses-header .count {
+      color: #64748b;
+      font-size: 0.8rem;
+      background: #0f172a;
+      padding: 0.2rem 0.6rem;
+      border-radius: 999px;
+    }
+
+    .expense-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      max-height: 320px;
+      overflow-y: auto;
+    }
+
+    .expense-list:empty::after {
+      content: 'No expenses yet. Add one above.';
+      display: block;
+      text-align: center;
+      color: #475569;
+      font-size: 0.875rem;
+      padding: 2rem 0;
+    }
+
+    .expense-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #0f172a;
+      border: 1px solid #1e293b;
+      border-radius: 10px;
+      padding: 0.75rem 1rem;
+      animation: fadeIn 0.25s ease;
+    }
+
+    .expense-item .name {
+      color: #e2e8f0;
+      font-weight: 500;
+    }
+
+    .expense-item .amount {
+      color: #facc15;
+      font-weight: 600;
+    }
+
+    .expense-item .right {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .delete-btn {
+      background: none;
+      border: none;
+      color: #64748b;
+      cursor: pointer;
+      font-size: 1.1rem;
+      padding: 0.2rem;
+      line-height: 1;
+      transition: color 0.2s;
+    }
+
+    .delete-btn:hover {
+      color: #ef4444;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(-6px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    ::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: #334155;
+      border-radius: 3px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Expense Tracker</h1>
+    <p class="subtitle">Track your spending in &#8358;aira</p>
+
+    <div class="form-row">
+      <label for="name">Expense name</label>
+      <input type="text" id="name" placeholder="e.g. Transport" autocomplete="off" />
+    </div>
+
+    <div class="form-row">
+      <label for="amount">Amount (&#8358;)</label>
+      <input type="number" id="amount" placeholder="e.g. 1500" min="0" />
+    </div>
+
+    <button class="btn" id="addBtn">+ Add Expense</button>
+
+    <div class="total-bar">
+      <span>Total</span>
+      <span id="totalDisplay">&#8358;0.00</span>
+    </div>
+
+    <div class="expenses-header">
+      <h2>Expenses</h2>
+      <span class="count" id="expenseCount">0</span>
+    </div>
+
+    <ul class="expense-list" id="expenseList"></ul>
+  </div>
+
+  <script>
+    const nameInput = document.getElementById('name');
+    const amountInput = document.getElementById('amount');
+    const addBtn = document.getElementById('addBtn');
+    const expenseList = document.getElementById('expenseList');
+    const totalDisplay = document.getElementById('totalDisplay');
+    const expenseCount = document.getElementById('expenseCount');
+
+    let expenses = [];
+
+    function formatNaira(amount) {
+      return '\u20A6' + Number(amount).toLocaleString('en-US', {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      });
+    }
+
+    function updateTotal() {
+      const total = expenses.reduce((sum, e) => sum + Number(e.amount), 0);
+      totalDisplay.textContent = formatNaira(total);
+      expenseCount.textContent = expenses.length;
+    }
+
+    function render() {
+      expenseList.innerHTML = '';
+      expenses.forEach((expense, index) => {
+        const li = document.createElement('li');
+        li.className = 'expense-item';
+        li.innerHTML = `
+          <span class="name">${escapeHtml(expense.name)}</span>
+          <div class="right">
+            <span class="amount">${formatNaira(expense.amount)}</span>
+            <button class="delete-btn" data-index="${index}">&times;</button>
+          </div>
+        `;
+        expenseList.appendChild(li);
+      });
+      updateTotal();
+    }
+
+    function escapeHtml(text) {
+      const div = document.createElement('div');
+      div.textContent = text;
+      return div.innerHTML;
+    }
+
+    function addExpense() {
+      const name = nameInput.value.trim();
+      const amount = amountInput.value.trim();
+
+      if (!name) {
+        nameInput.focus();
+        return;
+      }
+
+      if (!amount || Number(amount) <= 0) {
+        amountInput.focus();
+        return;
+      }
+
+      expenses.push({ name, amount: Number(amount) });
+      nameInput.value = '';
+      amountInput.value = '';
+      nameInput.focus();
+      render();
+    }
+
+    function removeExpense(index) {
+      expenses.splice(index, 1);
+      render();
+    }
+
+    addBtn.addEventListener('click', addExpense);
+
+    nameInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') amountInput.focus();
+    });
+
+    amountInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') addExpense();
+    });
+
+    expenseList.addEventListener('click', (e) => {
+      const btn = e.target.closest('.delete-btn');
+      if (btn) {
+        const index = Number(btn.dataset.index);
+        removeExpense(index);
+      }
+    });
+  </script>
+</body>
+</html>
